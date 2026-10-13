@@ -3,9 +3,16 @@
     "description": "Console heatmap for yii2",
     "keywords": ["yii2", "heatmap"],
     "type": "yii2-extension",
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://github.com/nskbalistic/yii2-heatmap.git"
+        }
+    ],
     "require": {
         "php": ">=7.4",
-        "yiisoft/yii2": "*"
+        "yiisoft/yii2": "*",
+        "nskbalistic/yii2-heatmap": "dev"
     },
     "require-dev": {
     },
