@@ -1,0 +1,24 @@
+{
+    "name": "nskbalistic/yii2-heatmap",
+    "description": "Console heatmap for yii2",
+    "keywords": ["yii2", "heatmap"],
+    "type": "yii2-extension",
+    "require": {
+        "php": ">=7.4",
+        "yiisoft/yii2": "*"
+    },
+    "require-dev": {
+    },
+    "autoload": {
+        "psr-4": {
+            "Nskbalistic\\Yii2\\Heatmap\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Avdeev Evgeniy",
+            "email": "balistic44@mail.ru"
+        }
+    ],
+    "minimum-stability": "dev"
+}
