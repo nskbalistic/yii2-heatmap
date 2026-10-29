@@ -24,7 +24,7 @@ return [
 
 ```php
 'controllerMap' => [
-    'heatmap' => 'Nskbalistic\Yii2\Heatmap\Controllers\ConsoleController',
+    'heatmap' => 'nskbalistic\yii2\heatmap\controllers\ConsoleController',
 ]
 ```
 
