@@ -7,6 +7,12 @@ use nskbalistic\yii2\heatmap\repositories\HeatMapRepository;
 use yii\console\Controller;
 use yii\helpers\Console;
 
+/**
+ * Console controller for database load heatmap tools.
+ *
+ * Provides commands to initialize the heatmap table, display top N most
+ * requested actions with a visual bar chart, and recreate the table.
+ */
 class ConsoleController extends Controller
 {
     /**
@@ -21,8 +27,13 @@ class ConsoleController extends Controller
     }
 
     /**
-     * Displays a top list of actions by request count and allows detailed breakdown of selected actions.
-     * @param int $count Number of actions to display.
+     * Displays top N most requested actions with visual heatmap.
+     *
+     * Shows a ranked list of the most frequently called controller actions,
+     * then allows interactive drill-down into specific action details including
+     * file-level request distribution.
+     *
+     * @param int $count Number of top actions to display (default: 10)
      * @return void
      */
     public function actionRequestCountTop(int $count = 10): void

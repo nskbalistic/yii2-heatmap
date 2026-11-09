@@ -4,6 +4,7 @@ namespace nskbalistic\yii2\heatmap;
 
 use nskbalistic\yii2\heatmap\models\HeatMapModel;
 use nskbalistic\yii2\heatmap\repositories\HeatMapRepository;
+use Yii;
 use yii\log\Target;
 
 class HeatMap extends Target
@@ -23,21 +24,26 @@ class HeatMap extends Target
     public static function filterMessages($messages, $levels = 0, $categories = [], $except = []): array
     {
         $messages = parent::filterMessages($messages, $levels, $categories, $except);
-        $pattern = '/`(' . implode('|', HeatMapRepository::getTableList()) . ')`/i';
+        $escapedTables = array_map('preg_quote', HeatMapRepository::getTableList());
+        $pattern = '/[`"](' . implode('|', $escapedTables) . ')[`"]/i';
         return array_filter($messages, function ($message) use ($pattern) {
             return strpos($message[0], 'SHOW') !== 0 && preg_match($pattern, $message[0]);
         });
     }
 
     /**
-     * @internal
      * @return void
      * @throws \yii\db\Exception
+     * @internal
      */
     public function init(): void
     {
         parent::init();
-        HeatMapRepository::createHeatMapTableIfNotExist();
+        try {
+            HeatMapRepository::createHeatMapTableIfNotExist();
+        } catch (\Throwable $e) {
+            Yii::error('HeatMap: failed to create table: ' . $e->getMessage());
+        }
     }
 
     /**
@@ -66,31 +72,38 @@ class HeatMap extends Target
         if ($isHot
             && (100 / ($heatMap->count ?: 1) * abs($heatMap->count - $actualCount)) > $this->percentDiffMin
         ) {
-            $heatMap->count = $actualCount;
-            $heatMap->controller = $controller;
-            $heatMap->action = $action;
-            $requests = [];
-            foreach ($this->messages as $message) {
-                $file = null;
-                if (isset($message[4][0])) {
-                    $file = $message[4][0]['file'] . ':' . $message[4][0]['line'];
+            try {
+                $heatMap->count = $actualCount;
+                $heatMap->controller = $controller;
+                $heatMap->action = $action;
+                $requests = [];
+                foreach ($this->messages as $message) {
+                    $file = null;
+                    if (isset($message[4][0])) {
+                        $file = $message[4][0]['file'] . ':' . $message[4][0]['line'];
+                    }
+                    if (isset($requests[$file])) {
+                        $requests[$file]['count']++;
+                    } else {
+                        $requests[$file] = [
+                            'sql' => $message[0],
+                            'file' => $file,
+                            'count' => 1,
+                        ];
+                    }
                 }
-                if (isset($requests[$file])) {
-                    $requests[$file]['count']++;
-                } else {
-                    $requests[$file] = [
-                        'sql' => $message[0],
-                        'file' => $file,
-                        'count' => 1,
-                    ];
-                }
-            }
-            uasort($requests, function ($a, $b) {
-                return $b['count'] <=> $a['count'];
-            });
+                uasort($requests, function ($a, $b) {
+                    return $b['count'] <=> $a['count'];
+                });
 
-            $heatMap->requests = array_values($requests);
-            $heatMap->save();
+                $heatMap->requests = array_values($requests);
+
+                if (!$heatMap->save()) {
+                    Yii::error('HeatMap: failed to save record for ' . $controller . '::' . $action);
+                }
+            } catch (\Throwable $e) {
+                Yii::error('HeatMap export error: ' . $e->getMessage());
+            }
         }
     }
 
